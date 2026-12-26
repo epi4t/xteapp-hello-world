@@ -1,9 +1,9 @@
 {
-  "app_id": "helloworld",
-  "display_name": "Hello World",
+  "app_id": "squarecalc",
+  "display_name": "Square Calc",
   "version": "1.0.0",
-  "author": "petrabarus",
-  "description": "A simple app that shows Hello World.",
+  "author": "epi4t",
+  "description": "Calculate the square of a number",
   "entry": "index.lua",
   "api": "2.0",
   "permissions": []

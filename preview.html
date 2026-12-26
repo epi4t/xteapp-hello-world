@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>X4 Pro InkApp Preview</title>
+<style>
+  body { background: #222; color: #fff; font-family: sans-serif; display: flex; flex-direction: column; align-items: center; margin: 15px; }
+  canvas { background: #f2f2ed; border: 10px solid #111; border-radius: 16px; max-width: 100%; height: auto; box-shadow: 0 10px 25px rgba(0,0,0,0.5); touch-action: none; }
+  .bar { margin-bottom: 10px; }
+  button { padding: 8px 16px; font-size: 16px; border-radius: 8px; border: none; background: #2ea043; color: white; cursor: pointer; }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <button onclick="resetApp()">🔄 รีเซ็ตแอป</button>
+  </div>
+  <canvas id="screen" width="480" height="800"></canvas>
+
+<script>
+const canvas = document.getElementById('screen');
+const ctx = canvas.getContext('2d');
+let state = { input: "", result_msg: "" };
+
+function draw() {
+  ctx.fillStyle = '#f2f2ed';
+  ctx.fillRect(0, 0, 480, 800);
+  ctx.fillStyle = '#1a1a1a';
+  ctx.font = '20px monospace';
+  ctx.textBaseline = 'top';
+  
+  ctx.fillText("SQUARE CALCULATOR (x^2)", 115, 40);
+  let disp = state.input === "" ? "0" : state.input;
+  ctx.fillText("Input Number : " + disp, 60, 110);
+  ctx.fillText(state.result_msg !== "" ? state.result_msg : "Tap numbers below, then tap [=]", 60, 170);
+
+  const keys = [["1","2","3"],["4","5","6"],["7","8","9"],["C","0","="]];
+  ctx.strokeStyle = '#1a1a1a';
+  ctx.lineWidth = 2;
+  for (let r = 0; r < 4; r++) {
+    for (let c = 0; c < 3; c++) {
+      let x = 60 + c * 125;
+      let y = 250 + r * 115;
+      ctx.strokeRect(x, y, 110, 100);
+      ctx.fillText("[" + keys[r][c] + "]", x + 42, y + 38);
+    }
+  }
+  ctx.fillText("[C] Clear    [=] Calculate", 85, 730);
+}
+
+function handleKey(k) {
+  if (k === "C") { state.input = ""; state.result_msg = ""; }
+  else if (k === "=") {
+    let num = Number(state.input);
+    if (state.input === "" || isNaN(num)) {
+      state.result_msg = "Please enter a number first!";
+    } else if (num > 31622) {
+      state.result_msg = "Too many values! (Max 31622)";
+    } else {
+      state.result_msg = "Your squared result is: " + (num * num);
+    }
+  } else {
+    if (state.result_msg !== "") { state.input = ""; state.result_msg = ""; }
+    if (state.input.length < 5) {
+      state.input = (state.input === "0") ? k : state.input + k;
+    }
+  }
+  draw();
+}
+
+canvas.addEventListener('pointerdown', (e) => {
+  const rect = canvas.getBoundingClientRect();
+  const x = (e.clientX - rect.left) * (480 / rect.width);
+  const y = (e.clientY - rect.top) * (800 / rect.height);
+  const keys = [["1","2","3"],["4","5","6"],["7","8","9"],["C","0","="]];
+  for (let r = 0; r < 4; r++) {
+    for (let c = 0; c < 3; c++) {
+      let bx = 60 + c * 125, by = 250 + r * 115;
+      if (x >= bx && x <= bx + 110 && y >= by && y <= by + 100) {
+        handleKey(keys[r][c]);
+      }
+    }
+  }
+});
+
+function resetApp() { state = { input: "", result_msg: "" }; draw(); }
+draw();
+</script>
+</body>
+</html>
